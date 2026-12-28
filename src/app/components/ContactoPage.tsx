@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router";
 import { siteContent } from "../data";
+import { supabase } from "../../lib/supabase";
 
 const NR = "'Neue Regrade', sans-serif";
 
@@ -14,6 +15,8 @@ export function ContactoPage() {
   const [form, setForm] = useState({
     nombre: "",
     email: "",
+    telefono: "",
+    fecha_entrega: "",
     servicio: serviciosOpciones.find((s) =>
       s.toLowerCase().includes(servicioParam.toLowerCase())
     ) ?? "",
@@ -21,13 +24,23 @@ export function ContactoPage() {
     mensaje: "",
   });
   const [enviado, setEnviado] = useState(false);
+  const [enviando, setEnviando] = useState(false);
+  const [error, setError] = useState(false);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
   ) => setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    setEnviando(true);
+    setError(false);
+    // Solo se confirma si el pedido realmente se guardó
+    const res = supabase
+      ? await supabase.from("pedidos").insert({ ...form, fecha_entrega: form.fecha_entrega || null })
+      : null;
+    setEnviando(false);
+    if (!res || res.error) return setError(true);
     setEnviado(true);
   };
 
@@ -198,6 +211,26 @@ export function ContactoPage() {
                 />
               </div>
 
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="telefono" className="text-black/50 uppercase tracking-widest"
+                  style={{ fontSize: "clamp(11px, 0.85vw, 13px)", fontWeight: 700 }}>
+                  WhatsApp *
+                </label>
+                <input id="telefono" name="telefono" type="tel" required minLength={8} maxLength={25} value={form.telefono} onChange={handleChange} placeholder="10 dígitos"
+                  className="border-b border-black bg-transparent py-2 text-black placeholder:text-black/25 outline-none"
+                  style={{ fontSize: "clamp(16px, 1.6vw, 24px)", fontWeight: 300 }} />
+              </div>
+
+              <div className="flex flex-col gap-1.5">
+                <label htmlFor="fecha_entrega" className="text-black/50 uppercase tracking-widest"
+                  style={{ fontSize: "clamp(11px, 0.85vw, 13px)", fontWeight: 700 }}>
+                  ¿Para cuándo lo necesitas?
+                </label>
+                <input id="fecha_entrega" name="fecha_entrega" type="date" value={form.fecha_entrega} onChange={handleChange} placeholder=""
+                  className="border-b border-black bg-transparent py-2 text-black placeholder:text-black/25 outline-none"
+                  style={{ fontSize: "clamp(16px, 1.6vw, 24px)", fontWeight: 300 }} />
+              </div>
+
               {/* Servicio */}
               <div className="flex flex-col gap-1.5">
                 <label
@@ -267,12 +300,19 @@ export function ContactoPage() {
                 />
               </div>
 
+              {error && (
+                <p className="text-red-600">
+                  No pudimos enviar tu mensaje. Escríbenos a <a className="underline" href={`mailto:${brand.email}`}>{brand.email}</a>.
+                </p>
+              )}
+
               <button
                 type="submit"
+                disabled={enviando}
                 className="mt-2 bg-black text-white rounded-[6px] px-8 py-4 hover:bg-[#d9d9d9] hover:text-black border border-black transition-all duration-200 self-start"
                 style={{ fontSize: "clamp(15px, 1.4vw, 22px)", fontWeight: 600 }}
               >
-                ENVIAR CONSULTA ☆
+                {enviando ? "ENVIANDO..." : "ENVIAR CONSULTA ☆"}
               </button>
             </form>
           )}

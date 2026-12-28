@@ -5,7 +5,11 @@ import { siteContent } from "../data";
 const NR = "'Neue Regrade', sans-serif";
 
 export function TiendaPage() {
-  const { productos, tiendaActiva } = useAdmin();
+  const { productos, tiendaActiva, cargandoTienda } = useAdmin();
+
+  if (cargandoTienda) {
+    return <div className="min-h-[70vh] flex items-center justify-center" style={{ fontFamily: NR }}>Cargando…</div>;
+  }
 
   if (!tiendaActiva) {
     return (

@@ -1,19 +1,13 @@
-import { createContext, useContext, useState, useEffect, ReactNode } from "react";
+import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from "react";
+import { supabase } from "../../lib/supabase";
 import { productos as productosIniciales, Producto } from "../components/tiendaData";
-
-const KEYS = {
-  session: "lab_admin_session",
-  productos: "lab_productos",
-  tiendaActiva: "lab_tienda_activa",
-};
-
-const CREDENCIALES = { usuario: "admin", password: "satelital2025" };
 
 type AdminContextType = {
   isLoggedIn: boolean;
-  login: (u: string, p: string) => boolean;
+  login: (u: string, p: string) => Promise<boolean>;
   logout: () => void;
   productos: Producto[];
+  cargandoTienda: boolean;
   addProducto: (p: Omit<Producto, "id">) => void;
   updateProducto: (id: string, changes: Partial<Producto>) => void;
   deleteProducto: (id: string) => void;
@@ -24,58 +18,77 @@ type AdminContextType = {
 const AdminContext = createContext<AdminContextType | null>(null);
 
 export function AdminProvider({ children }: { children: ReactNode }) {
-  const [isLoggedIn, setIsLoggedIn] = useState(
-    () => localStorage.getItem(KEYS.session) === "true"
-  );
-
-  const [productos, setProductos] = useState<Producto[]>(() => {
-    const stored = localStorage.getItem(KEYS.productos);
-    return stored ? JSON.parse(stored) : productosIniciales;
-  });
-
-  const [tiendaActiva, setTiendaActivaState] = useState(
-    () => localStorage.getItem(KEYS.tiendaActiva) !== "false"
-  );
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
 
   useEffect(() => {
-    localStorage.setItem(KEYS.productos, JSON.stringify(productos));
-  }, [productos]);
+    if (!supabase) return;
+    supabase.auth.getSession().then(({ data }) => setIsLoggedIn(!!data.session));
+    const { data } = supabase.auth.onAuthStateChange((_e, session) => setIsLoggedIn(!!session));
+    return () => data.subscription.unsubscribe();
+  }, []);
+
+  // Sin Supabase configurado se muestran los productos de ejemplo
+  const [productos, setProductos] = useState<Producto[]>(supabase ? [] : productosIniciales);
+  const [tiendaActiva, setTiendaActivaState] = useState(true);
+  const [cargandoTienda, setCargandoTienda] = useState(!!supabase);
+
+  const cargarTienda = useCallback(async () => {
+    if (!supabase) return;
+    const [prods, ajustes] = await Promise.all([
+      supabase.from("productos").select("id, datos").order("creado"),
+      supabase.from("ajustes").select("tienda_activa").single(),
+    ]);
+    if (prods.data) setProductos(prods.data.map((r) => ({ ...r.datos, id: r.id }) as Producto));
+    if (ajustes.data) setTiendaActivaState(ajustes.data.tienda_activa);
+    setCargandoTienda(false);
+  }, []);
 
   useEffect(() => {
-    localStorage.setItem(KEYS.tiendaActiva, String(tiendaActiva));
-  }, [tiendaActiva]);
+    cargarTienda();
+  }, [cargarTienda]);
 
-  const login = (u: string, p: string) => {
-    if (u === CREDENCIALES.usuario && p === CREDENCIALES.password) {
-      setIsLoggedIn(true);
-      localStorage.setItem(KEYS.session, "true");
-      return true;
-    }
-    return false;
+  const login = async (email: string, password: string) => {
+    if (!supabase) return false;
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    return !error;
   };
 
   const logout = () => {
-    setIsLoggedIn(false);
-    localStorage.removeItem(KEYS.session);
+    supabase?.auth.signOut();
   };
 
-  const addProducto = (p: Omit<Producto, "id">) => {
-    const id = String(Date.now());
-    setProductos((prev) => [...prev, { ...p, id }]);
+  // Guarda en Supabase y vuelve a leer, para mostrar solo lo que sí se guardó
+  const confirmar = async (cambio: PromiseLike<{ error: unknown }> | undefined) => {
+    const res = await cambio;
+    if (!res || res.error) alert("No se guardó el cambio. Revisa tu conexión e intenta otra vez.");
+    await cargarTienda();
   };
 
-  const updateProducto = (id: string, changes: Partial<Producto>) =>
-    setProductos((prev) => prev.map((p) => (p.id === id ? { ...p, ...changes } : p)));
+  const addProducto = (datos: Omit<Producto, "id">) => {
+    confirmar(supabase?.from("productos").insert({ datos }));
+  };
 
-  const deleteProducto = (id: string) =>
-    setProductos((prev) => prev.filter((p) => p.id !== id));
+  const updateProducto = (id: string, changes: Partial<Producto>) => {
+    const actual = productos.find((p) => p.id === id);
+    if (!actual) return;
+    const { id: _id, ...datos } = { ...actual, ...changes };
+    confirmar(supabase?.from("productos").update({ datos }).eq("id", id));
+  };
+
+  const deleteProducto = (id: string) => {
+    confirmar(supabase?.from("productos").delete().eq("id", id));
+  };
+
+  const setTiendaActiva = (v: boolean) => {
+    confirmar(supabase?.from("ajustes").update({ tienda_activa: v }).eq("id", 1));
+  };
 
   return (
     <AdminContext.Provider
       value={{
         isLoggedIn, login, logout,
-        productos, addProducto, updateProducto, deleteProducto,
-        tiendaActiva, setTiendaActiva: setTiendaActivaState,
+        productos, cargandoTienda, addProducto, updateProducto, deleteProducto,
+        tiendaActiva, setTiendaActiva,
       }}
     >
       {children}
