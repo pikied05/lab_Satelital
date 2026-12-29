@@ -51,9 +51,60 @@ function Tarjeta({ p, guardar }: { p: Pedido; guardar: (id: string, c: Partial<P
       </div>
       <div className="flex gap-2" style={{ fontSize: 13, fontWeight: 600 }}>
         <a href={linkWhatsApp(p)} target="_blank" rel="noopener noreferrer" className={boton}>WhatsApp</a>
-        <a href={`mailto:${p.email}`} className={boton}>Correo</a>
+        {p.email.includes("@") && <a href={`mailto:${p.email}`} className={boton}>Correo</a>}
       </div>
     </div>
+  );
+}
+
+// Para pedidos que llegan por WhatsApp, Instagram o en persona
+function NuevoPedido({ alGuardar }: { alGuardar: () => void }) {
+  const vacio = { nombre: "", telefono: "", email: "", mensaje: "", fecha_entrega: "" };
+  const [abierto, setAbierto] = useState(false);
+  const [form, setForm] = useState(vacio);
+  const [error, setError] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+
+  const enviar = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setGuardando(true);
+    const { error } = await supabase!.from("pedidos").insert({
+      ...form, email: form.email || "sin correo", fecha_entrega: form.fecha_entrega || null,
+    });
+    setGuardando(false);
+    setError(!!error);
+    if (error) return;
+    setForm(vacio);
+    setAbierto(false);
+    alGuardar();
+  };
+
+  if (!abierto) {
+    return <button onClick={() => setAbierto(true)} className={`${boton} self-start`}>+ Agregar pedido</button>;
+  }
+
+  return (
+    <form onSubmit={enviar} className="border border-black p-5 flex flex-col gap-3" style={{ fontSize: 13 }}>
+      {([
+        ["nombre", "Nombre *", "text", true],
+        ["telefono", "WhatsApp * (10 dígitos)", "tel", true],
+        ["email", "Correo (opcional)", "email", false],
+        ["mensaje", "Qué quiere *", "text", true],
+        ["fecha_entrega", "Fecha de entrega", "date", false],
+      ] as const).map(([k, etiqueta, tipo, requerido]) => (
+        <label key={k} className="flex flex-col">
+          {etiqueta}
+          <input type={tipo} required={requerido} className={campo} value={form[k]}
+            minLength={k === "telefono" ? 8 : undefined} maxLength={k === "telefono" ? 25 : undefined}
+            onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
+        </label>
+      ))}
+      {error && <p className="text-red-600">No se guardó, intenta otra vez.</p>}
+      <div className="flex gap-2">
+        <button type="submit" disabled={guardando} className={boton}>Guardar</button>
+        <button type="button" onClick={() => setAbierto(false)} className={boton}>Cancelar</button>
+      </div>
+    </form>
   );
 }
 
@@ -94,6 +145,7 @@ export function PedidosPanel() {
           </button>
         ))}
       </div>
+      <NuevoPedido alGuardar={cargar} />
       {error && <p className="text-red-600">{error}</p>}
       {!visibles.length && !error && <p className="text-black/40">No hay pedidos aquí.</p>}
       {visibles.map((p) => <Tarjeta key={p.id} p={p} guardar={guardar} />)}
