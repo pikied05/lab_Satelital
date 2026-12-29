@@ -5,8 +5,12 @@ const NR = "'Neue Regrade', sans-serif";
 
 export function TiendaDetalle() {
   const { id } = useParams<{ id: string }>();
-  const { productos } = useAdmin();
+  const { productos, cargandoTienda } = useAdmin();
   const producto = productos.find((p) => p.id === id);
+
+  if (cargandoTienda) {
+    return <div className="min-h-[70vh] flex items-center justify-center" style={{ fontFamily: NR }}>Cargando…</div>;
+  }
 
   if (!producto) {
     return (

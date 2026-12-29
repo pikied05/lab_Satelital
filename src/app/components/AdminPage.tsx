@@ -1,6 +1,8 @@
 import { useState } from "react";
 import { useAdmin } from "../context/AdminContext";
 import { Producto } from "./tiendaData";
+import { PedidosPanel } from "./PedidosPanel";
+import { InventarioPanel } from "./InventarioPanel";
 
 const NR = "'Neue Regrade', sans-serif";
 
@@ -29,9 +31,9 @@ function LoginView() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!login(usuario, password)) setError(true);
+    if (!(await login(usuario, password))) setError(true);
   };
 
   return (
@@ -49,10 +51,10 @@ function LoginView() {
         <form onSubmit={handleSubmit} className="px-8 py-8 flex flex-col gap-6">
           <div className="flex flex-col gap-1.5">
             <label className="text-black/50 uppercase tracking-widest" style={{ fontSize: 12, fontWeight: 700 }}>
-              Usuario
+              Correo
             </label>
             <input
-              type="text"
+              type="email"
               value={usuario}
               onChange={(e) => { setUsuario(e.target.value); setError(false); }}
               className="border-b border-black bg-transparent py-2 text-black outline-none"
@@ -76,7 +78,7 @@ function LoginView() {
 
           {error && (
             <p className="text-red-600" style={{ fontSize: 14, fontWeight: 400 }}>
-              Usuario o contraseña incorrectos.
+              Correo o contraseña incorrectos.
             </p>
           )}
 
@@ -309,6 +311,7 @@ function ProductoModal({
 function PanelView() {
   const { logout, productos, addProducto, updateProducto, deleteProducto, tiendaActiva, setTiendaActiva } = useAdmin();
   const [modal, setModal] = useState<null | (Omit<Producto, "id"> & { id?: string })>(null);
+  const [vista, setVista] = useState<"pedidos" | "inventario" | "tienda">("pedidos");
   const [confirmarEliminar, setConfirmarEliminar] = useState<string | null>(null);
 
   const abrirNuevo = () => setModal({ ...productoVacio });
@@ -346,6 +349,17 @@ function PanelView() {
         </button>
       </div>
 
+      <div className="flex border-b border-black">
+        {(["pedidos", "inventario", "tienda"] as const).map((v) => (
+          <button key={v} onClick={() => setVista(v)}
+            className={`flex-1 py-3 uppercase ${vista === v ? "bg-black text-white" : "bg-white text-black"}`}
+            style={{ fontSize: 14, fontWeight: 700 }}>
+            {v}
+          </button>
+        ))}
+      </div>
+
+      {vista === "pedidos" ? <PedidosPanel /> : vista === "inventario" ? <InventarioPanel /> : (<>
       {/* Toggle tienda */}
       <div className={`border-b border-black px-8 lg:px-16 py-5 flex items-center justify-between ${tiendaActiva ? "bg-white" : "bg-[#d9d9d9]"}`}>
         <div>
@@ -495,6 +509,8 @@ function PanelView() {
           </div>
         ))}
       </div>
+
+      </>)}
 
       {/* Modal */}
       {modal && (
