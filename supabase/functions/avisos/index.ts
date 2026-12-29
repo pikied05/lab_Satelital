@@ -1,5 +1,6 @@
 // Manda correos: aviso de pedido nuevo (webhook) y resumen diario (cron).
 import { createClient } from "npm:@supabase/supabase-js@2";
+import { calcular, Insumo } from "./calculo.ts";
 
 const PARA = "lab.satelital@gmail.com";
 
@@ -44,13 +45,21 @@ Deno.serve(async (req) => {
     .not("estado", "in", "(entregado,cancelado)")
     .order("fecha_entrega", { ascending: true, nullsFirst: false });
   if (error) return new Response(error.message, { status: 500 });
-  if (!data.length) return new Response("sin pendientes");
+  const inv = await db.from("insumos").select("*, movimientos(cantidad, fecha)");
+  if (inv.error) return new Response(inv.error.message, { status: 500 });
+  const compras = (inv.data as Insumo[]).map((i) => ({ i, c: calcular(i) })).filter((x) => x.c.urgente);
+  if (!data.length && !compras.length) return new Response("sin pendientes");
 
   const hoy = new Date().toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" });
   const filas = data.map((p) => {
     const alerta = p.fecha_entrega && p.fecha_entrega <= hoy ? "⚠️ " : "";
     return `<li>${alerta}<b>${esc(p.nombre)}</b> — ${esc(p.estado.replace(/_/g, " "))} — entrega: ${esc(p.fecha_entrega ?? "sin fecha")}</li>`;
   }).join("");
-  await enviar(`Tienes ${data.length} pedidos pendientes`, `<ul>${filas}</ul>`);
+  const lista = compras.map(({ i, c }) =>
+    `<li><b>${esc(i.nombre)}</b>: quedan ${i.stock}, comprar ${c.comprar} (${esc(i.unidad)})</li>`).join("");
+  await enviar(
+    `${data.length} pedidos pendientes, ${compras.length} insumos por comprar`,
+    (filas ? `<h3>Pedidos</h3><ul>${filas}</ul>` : "") + (lista ? `<h3>Comprar ya</h3><ul>${lista}</ul>` : ""),
+  );
   return new Response("ok");
 });

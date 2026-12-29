@@ -60,3 +60,37 @@ insert into public.productos (id, creado, datos) values
   ('04', now() + interval '3 seconds', '{"nombre":"Tinta & Territorio","tipo":"Libro","paginas":"64 págs.","colores":"4 colores","tiraje":"Tirada de 120 ejemplares","precio":"$8.900","disponible":false,"imagen":"https://images.unsplash.com/photo-1567262439913-3c8f66cfe6e4?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080","descripcion":"Publicación resultado de la residencia Tinta & Territorio, que reunió a ocho artistas durante dos semanas para crear en torno al paisaje y sus tensiones. El libro cruza fotografía, ilustración, texto poético y cartografía experimental en 64 páginas de cuatro colores.","papel":"Munken Lynx 100g (interior) / Colorplan 270g (tapa)","dimensiones":"17 × 24 cm","año":"2023","extras":["Encuadernación rústica","Tapa blanda con solapas","Agotado — consultar reimpresión"]}'::jsonb),
   ('05', now() + interval '4 seconds', '{"nombre":"Archivo Desbordado #1","tipo":"Fanzine","paginas":"16 págs.","colores":"1 color — Verde","tiraje":"Tirada de 100 ejemplares","precio":"$2.800","disponible":false,"imagen":"https://images.unsplash.com/photo-1684131144440-5be53eb889ce?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080","descripcion":"El primer número de la serie Archivo Desbordado, punto de partida de un proyecto editorial que explora el archivo personal. Monocromático en tinta verde sobre papel de diario, con textura y densidad variables según la zona de impresión.","papel":"Papel de diario 52g","dimensiones":"15 × 21 cm","año":"2023","extras":["Grapa central","Agotado — sin reimpresión prevista"]}'::jsonb),
   ('06', now() + interval '5 seconds', '{"nombre":"Satélite Póster","tipo":"Afiche","paginas":"A3","colores":"2 colores — Violeta + Amarillo","tiraje":"Tirada de 60 ejemplares","precio":"$2.500","disponible":true,"imagen":"https://images.unsplash.com/photo-1586188717643-ce2ae3b74c0e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&q=80&w=1080","descripcion":"Afiche de diseño propio del laboratorio para marcar el primer año de Laboratorio Satelital. Composición tipográfica experimental en dos colores con registro desplazado. Edición especial, sin reimpresión.","papel":"Munken Lynx 120g","dimensiones":"29,7 × 42 cm","año":"2024","extras":["Sin doblar","Firmado y numerado"]}'::jsonb);
+
+-- ───── Inventario ─────
+create table public.insumos (
+  id uuid primary key default gen_random_uuid(),
+  nombre text not null,
+  unidad text not null default 'tubos',
+  stock numeric not null default 0 check (stock >= 0),
+  minimo numeric not null default 1 check (minimo >= 0),
+  dias_entrega int not null default 7 check (dias_entrega >= 0)
+);
+create table public.movimientos (
+  id bigint generated always as identity primary key,
+  insumo_id uuid not null references public.insumos(id) on delete cascade,
+  cantidad numeric not null check (cantidad <> 0),
+  fecha timestamptz not null default now()
+);
+
+-- Cada movimiento actualiza las existencias
+create function public.aplicar_movimiento() returns trigger language plpgsql as $$
+begin
+  update public.insumos set stock = stock + new.cantidad where id = new.insumo_id;
+  return new;
+end $$;
+create trigger al_mover after insert on public.movimientos
+  for each row execute function public.aplicar_movimiento();
+
+alter table public.insumos enable row level security;
+alter table public.movimientos enable row level security;
+create policy "inventario" on public.insumos for all to authenticated
+  using ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com');
+create policy "movimientos" on public.movimientos for all to authenticated
+  using ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com');

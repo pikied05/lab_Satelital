@@ -1,4 +1,4 @@
-# Activar pedidos, tienda, dashboard y alertas
+# Activar pedidos, inventario, tienda, dashboard y alertas
 
 Hazlo ANTES de publicar estos cambios; sin esto el formulario muestra un error.
 
