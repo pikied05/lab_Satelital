@@ -1,11 +1,22 @@
 import { useEffect, useMemo, useState } from "react";
 import { supabase } from "../../lib/supabase";
-import { dibujar, Escala, Linea, pesos, precioEscala, Precios, saltoBarato, totalDe } from "../../lib/cotizacion";
+import { Arte, dibujar, Escala, Linea, pesos, precioEscala, Precios, saltoBarato, totalDe } from "../../lib/cotizacion";
 import { panel, campo, etiqueta, boton, botonPrincipal } from "./estilos";
 
 const NR = "'Neue Regrade', sans-serif";
 const TARIFAS = { publico: "Público", ibero: "Estudiante" } as const;
 type Clave = keyof typeof TARIFAS;
+
+async function incrustar(ruta: string) {
+  const r = await fetch(import.meta.env.BASE_URL + ruta);
+  if (!r.ok) return "";
+  const blob = await r.blob();
+  return new Promise<string>((ok) => {
+    const lector = new FileReader();
+    lector.onload = () => ok(lector.result as string);
+    lector.readAsDataURL(blob);
+  });
+}
 
 // La vista previa y el PNG necesitan la tipografía incrustada
 async function cargarFuentes() {
@@ -14,15 +25,8 @@ async function cargarFuentes() {
     ["NeueRegrade-Bold", 700, "normal"], ["NeueRegrade-Bold-Italic", 700, "italic"],
   ] as const;
   const reglas = await Promise.all(lista.map(async ([archivo, peso, estilo]) => {
-    const r = await fetch(`${import.meta.env.BASE_URL}fonts/${archivo}.woff2`);
-    if (!r.ok) return "";
-    const blob = await r.blob();
-    const url = await new Promise<string>((ok) => {
-      const lector = new FileReader();
-      lector.onload = () => ok(lector.result as string);
-      lector.readAsDataURL(blob);
-    });
-    return `@font-face{font-family:"Neue Regrade";font-weight:${peso};font-style:${estilo};src:url(${url})}`;
+    const url = await incrustar(`fonts/${archivo}.woff2`);
+    return url && `@font-face{font-family:"Neue Regrade";font-weight:${peso};font-style:${estilo};src:url(${url})}`;
   }));
   return `<style>${reglas.join("")}</style>`;
 }
@@ -123,6 +127,7 @@ export function CotizadorPanel() {
   const [precios, setPrecios] = useState<Precios | null>(null);
   const [error, setError] = useState("");
   const [fuentes, setFuentes] = useState("");
+  const [arte, setArte] = useState<Arte>({ logo: "", mago: "" });
   const [editando, setEditando] = useState(false);
   const [f, setF] = useState({
     tarifa: "publico" as Clave, trabajo: "", hojas: 1, frente: 2, vuelta: 0, ejemplares: 20,
@@ -138,6 +143,8 @@ export function CotizadorPanel() {
       else setPrecios(data.datos as Precios);
     });
     cargarFuentes().then(setFuentes).catch(() => {});
+    Promise.all([incrustar("cotizacion/logo.png"), incrustar("cotizacion/mago.png")])
+      .then(([logo, mago]) => setArte({ logo, mago })).catch(() => {});
   }, []);
 
   const guardar = async (p: Precios) => {
@@ -187,8 +194,8 @@ export function CotizadorPanel() {
     `${f.ejemplares} ejemplares`,
     f.preprensa >= 0 ? "Con preprensa (separación de color)" : "",
   ].filter(Boolean);
-  const svg = dibujar(fecha, descripcion, lineas);
-  const conFuentes = dibujar(fecha, descripcion, lineas, fuentes);
+  const svg = dibujar(fecha, descripcion, lineas, arte);
+  const conFuentes = dibujar(fecha, descripcion, lineas, arte, fuentes);
   const archivo = `cotizacion ${f.trabajo}`.trim().replace(/[^\p{L}\d _-]/gu, "");
 
   const bajarSvg = () => {
@@ -262,8 +269,8 @@ export function CotizadorPanel() {
       </div>
 
       <div className="flex gap-2 flex-wrap" style={{ fontSize: 14 }}>
-        <button className={botonPrincipal} onClick={bajarPng} disabled={!fuentes}>Descargar PNG</button>
-        <button className={botonPrincipal} onClick={bajarSvg}>Descargar para Illustrator (SVG)</button>
+        <button className={botonPrincipal} onClick={bajarPng} disabled={!fuentes || !arte.logo}>Descargar PNG</button>
+        <button className={botonPrincipal} onClick={bajarSvg} disabled={!arte.logo}>Descargar para Illustrator (SVG)</button>
         {Object.keys(ajustes).length > 0 && <button className={boton} onClick={() => setAjustes({})}>Volver a precios de lista</button>}
         <button className={boton} onClick={() => setEditando(!editando)}>{editando ? "Cerrar precios" : "Editar precios"}</button>
       </div>
