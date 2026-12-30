@@ -40,15 +40,29 @@ function descargar(href: string, nombre: string) {
   a.click();
 }
 
-function Numero({ titulo, valor, cambiar, min = 0, paso = 1 }: {
+// Deja borrar y escribir libremente; si se queda vacío, al salir regresa el valor que tenía
+function CampoNumero({ valor, cambiar, min = 0, paso = 1, nombre }: {
+  valor: number; cambiar: (n: number) => void; min?: number; paso?: number; nombre?: string;
+}) {
+  const [texto, setTexto] = useState<string | null>(null);
+  const [anterior, setAnterior] = useState(valor);
+  return (
+    <input type="number" inputMode="decimal" min={min} step={paso} aria-label={nombre} className={campo}
+      value={texto ?? valor}
+      onFocus={(e) => { setAnterior(valor); e.target.select(); }}
+      onBlur={() => { if (texto === "" && valor !== anterior) cambiar(anterior); setTexto(null); }}
+      onChange={(e) => {
+        setTexto(e.target.value);
+        const n = paso === 1 ? Math.round(Number(e.target.value)) : Number(e.target.value);
+        if (e.target.value !== "" && n >= min) cambiar(n);
+      }} />
+  );
+}
+
+function Numero({ titulo, ...resto }: {
   titulo: string; valor: number; cambiar: (n: number) => void; min?: number; paso?: number;
 }) {
-  return (
-    <label className={etiqueta}>{titulo}
-      <input type="number" min={min} step={paso} className={campo} value={valor}
-        onChange={(e) => cambiar(Math.max(min, Number(e.target.value) || 0))} />
-    </label>
-  );
+  return <label className={etiqueta}>{titulo}<CampoNumero {...resto} /></label>;
 }
 
 function EditorPrecios({ inicial, guardar }: { inicial: Precios; guardar: (p: Precios) => Promise<boolean> }) {
@@ -256,10 +270,8 @@ export function CotizadorPanel() {
           <div key={l.clave} className="grid grid-cols-[1fr_auto_90px_100px] gap-3 items-center py-2">
             <span>{l.producto}</span>
             <span className="text-black/50">{l.cantidad} ×</span>
-            <input type="number" min={0} step={0.5} aria-label={`Precio unitario de ${l.producto}`} className={campo} value={l.unitario}
-              onChange={(e) => l.clave === "extra"
-                ? poner({ extraMonto: Number(e.target.value) || 0 })
-                : setAjustes({ ...ajustes, [l.clave]: Number(e.target.value) || 0 })} />
+            <CampoNumero nombre={`Precio unitario de ${l.producto}`} paso={0.5} valor={l.unitario}
+              cambiar={(n) => l.clave === "extra" ? poner({ extraMonto: n }) : setAjustes((x) => ({ ...x, [l.clave]: n }))} />
             <span className="text-right" style={{ fontWeight: 700 }}>{pesos(l.cantidad * l.unitario)}</span>
           </div>
         ))}
