@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useState } from "react";
 import { supabase, ESTADOS, Estado, Pedido } from "../../lib/supabase";
 
+import { panel, campo, etiqueta, boton, botonPrincipal } from "./estilos";
+
 const NR = "'Neue Regrade', sans-serif";
-const campo = "border-b border-black bg-transparent py-1 outline-none";
-const boton = "border border-black rounded-[6px] px-4 py-1.5 hover:bg-black hover:text-white";
 
 function hoyLocal() {
   return new Date().toLocaleDateString("en-CA", { timeZone: "America/Mexico_City" });
@@ -35,16 +35,16 @@ function Tarjeta({ p, guardar }: { p: Pedido; guardar: (id: string, c: Partial<P
       <p className="whitespace-pre-wrap" style={{ fontSize: 14 }}>{p.mensaje}</p>
       {p.tiraje && <p style={{ fontSize: 13 }}>Tiraje: {p.tiraje}</p>}
       <div className="flex gap-4 flex-wrap" style={{ fontSize: 13 }}>
-        <label className="flex flex-col">
+        <label className={etiqueta}>
           Entrega {urgente && "⚠️"}
           <input type="date" value={p.fecha_entrega ?? ""} className={campo}
             onChange={(e) => guardar(p.id, { fecha_entrega: e.target.value || null })} />
         </label>
-        <label className="flex flex-col">
+        <label className={etiqueta}>
           Precio
           <input defaultValue={p.precio} className={campo} onBlur={(e) => guardar(p.id, { precio: e.target.value })} />
         </label>
-        <label className="flex flex-col flex-1 min-w-[180px]">
+        <label className={`${etiqueta} flex-1 min-w-[180px]`}>
           Notas
           <input defaultValue={p.notas} className={campo} onBlur={(e) => guardar(p.id, { notas: e.target.value })} />
         </label>
@@ -81,12 +81,12 @@ function NuevoPedido({ alGuardar }: { alGuardar: () => void }) {
   };
 
   if (!abierto) {
-    return <button onClick={() => setAbierto(true)} className={`${boton} self-start`}>+ Agregar pedido</button>;
+    return <button onClick={() => setAbierto(true)} className={`${botonPrincipal} self-start`}>+ Agregar pedido</button>;
   }
 
   return (
-    <form onSubmit={enviar} className="border border-black p-5 flex flex-col gap-3" style={{ fontSize: 13 }}>
-      <label className="flex flex-col">
+    <form onSubmit={enviar} className="border border-black rounded-[8px] p-5 grid grid-cols-1 sm:grid-cols-2 gap-4" style={{ fontSize: 13 }}>
+      <label className={etiqueta}>
         ¿De dónde vino?
         <select className={campo} value={form.origen}
           onChange={(e) => setForm({ ...form, origen: e.target.value, detalle: "" })}>
@@ -96,7 +96,7 @@ function NuevoPedido({ alGuardar }: { alGuardar: () => void }) {
         </select>
       </label>
       {form.origen !== "WhatsApp" && (
-        <label className="flex flex-col">
+        <label className={etiqueta}>
           {form.origen === "Instagram" ? "Usuario de Instagram *" : "Especifica *"}
           <input required maxLength={100} className={campo} value={form.detalle}
             onChange={(e) => setForm({ ...form, detalle: e.target.value })} />
@@ -108,17 +108,17 @@ function NuevoPedido({ alGuardar }: { alGuardar: () => void }) {
         ["email", "Correo (opcional)", "email", false],
         ["mensaje", "Qué quiere *", "text", true],
         ["fecha_entrega", "Fecha de entrega", "date", false],
-      ] as const).map(([k, etiqueta, tipo, requerido]) => (
-        <label key={k} className="flex flex-col">
-          {etiqueta}
+      ] as const).map(([k, titulo, tipo, requerido]) => (
+        <label key={k} className={`${etiqueta} ${k === "mensaje" ? "sm:col-span-2" : ""}`}>
+          {titulo}
           <input type={tipo} required={requerido} className={campo} value={form[k]}
             minLength={k === "telefono" ? 8 : undefined} maxLength={k === "telefono" ? 25 : undefined}
             onChange={(e) => setForm({ ...form, [k]: e.target.value })} />
         </label>
       ))}
-      {error && <p className="text-red-600">No se guardó, intenta otra vez.</p>}
-      <div className="flex gap-2">
-        <button type="submit" disabled={guardando} className={boton}>Guardar</button>
+      {error && <p className="text-red-600 sm:col-span-2">No se guardó, intenta otra vez.</p>}
+      <div className="flex gap-2 sm:col-span-2">
+        <button type="submit" disabled={guardando} className={botonPrincipal}>Guardar</button>
         <button type="button" onClick={() => setAbierto(false)} className={boton}>Cancelar</button>
       </div>
     </form>
@@ -153,7 +153,7 @@ export function PedidosPanel() {
     filtro === "pendientes" ? p.estado !== "entregado" && p.estado !== "cancelado" : p.estado === filtro);
 
   return (
-    <div className="px-8 lg:px-16 py-6 flex flex-col gap-5" style={{ fontFamily: NR }}>
+    <div className={panel} style={{ fontFamily: NR }}>
       <div className="flex gap-2 flex-wrap" style={{ fontSize: 13, fontWeight: 600 }}>
         {(["pendientes", ...Object.keys(ESTADOS)] as (Estado | "pendientes")[]).map((e) => (
           <button key={e} onClick={() => setFiltro(e)} className={`${boton} ${filtro === e ? "bg-black text-white" : ""}`}>

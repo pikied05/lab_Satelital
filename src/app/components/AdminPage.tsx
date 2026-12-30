@@ -3,6 +3,7 @@ import { useAdmin } from "../context/AdminContext";
 import { Producto } from "./tiendaData";
 import { PedidosPanel } from "./PedidosPanel";
 import { InventarioPanel } from "./InventarioPanel";
+import { FinanzasPanel } from "./FinanzasPanel";
 
 const NR = "'Neue Regrade', sans-serif";
 
@@ -311,7 +312,7 @@ function ProductoModal({
 function PanelView() {
   const { logout, productos, addProducto, updateProducto, deleteProducto, tiendaActiva, setTiendaActiva } = useAdmin();
   const [modal, setModal] = useState<null | (Omit<Producto, "id"> & { id?: string })>(null);
-  const [vista, setVista] = useState<"pedidos" | "inventario" | "tienda">("pedidos");
+  const [vista, setVista] = useState<"pedidos" | "inventario" | "finanzas" | "tienda">("pedidos");
   const [confirmarEliminar, setConfirmarEliminar] = useState<string | null>(null);
 
   const abrirNuevo = () => setModal({ ...productoVacio });
@@ -350,7 +351,7 @@ function PanelView() {
       </div>
 
       <div className="flex border-b border-black">
-        {(["pedidos", "inventario", "tienda"] as const).map((v) => (
+        {(["pedidos", "inventario", "finanzas", "tienda"] as const).map((v) => (
           <button key={v} onClick={() => setVista(v)}
             className={`flex-1 py-3 uppercase ${vista === v ? "bg-black text-white" : "bg-white text-black"}`}
             style={{ fontSize: 14, fontWeight: 700 }}>
@@ -359,7 +360,7 @@ function PanelView() {
         ))}
       </div>
 
-      {vista === "pedidos" ? <PedidosPanel /> : vista === "inventario" ? <InventarioPanel /> : (<>
+      {vista === "pedidos" ? <PedidosPanel /> : vista === "inventario" ? <InventarioPanel /> : vista === "finanzas" ? <FinanzasPanel /> : (<>
       {/* Toggle tienda */}
       <div className={`border-b border-black px-8 lg:px-16 py-5 flex items-center justify-between ${tiendaActiva ? "bg-white" : "bg-[#d9d9d9]"}`}>
         <div>
