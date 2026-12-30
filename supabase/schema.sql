@@ -115,3 +115,17 @@ alter table public.finanzas enable row level security;
 create policy "finanzas" on public.finanzas for all to authenticated
   using ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com')
   with check ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com');
+
+-- ───── Agenda y gastos facturables ─────
+alter table public.finanzas add column if not exists facturable boolean not null default false;
+
+create table public.eventos (
+  id bigint generated always as identity primary key,
+  fecha date not null,
+  hora time,
+  titulo text not null check (char_length(titulo) between 1 and 150)
+);
+alter table public.eventos enable row level security;
+create policy "agenda" on public.eventos for all to authenticated
+  using ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com');
