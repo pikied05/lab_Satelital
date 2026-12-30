@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase, COLOR_ESTADO, ESTADOS, Estado, Pedido } from "../../lib/supabase";
 
 import { panel, campo, etiqueta, boton, botonPrincipal, cinta } from "./estilos";
+import { Historial } from "./Historial";
 
 const NR = "'Neue Regrade', sans-serif";
 
@@ -59,6 +60,7 @@ function Tarjeta({ p, guardar, cotizar }: {
         {p.telefono && <a href={linkWhatsApp(p)} target="_blank" rel="noopener noreferrer" className={boton}>WhatsApp</a>}
         {p.email.includes("@") && <a href={`mailto:${p.email}`} className={boton}>Correo</a>}
       </div>
+      <Historial pedidoId={p.id} estado={p.estado} />
     </div>
   );
 }

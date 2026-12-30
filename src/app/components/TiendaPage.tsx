@@ -52,8 +52,8 @@ export function TiendaPage() {
           className="text-black"
           style={{ fontSize: "clamp(15px, 1.5vw, 22px)", fontWeight: 300, lineHeight: 1.5 }}
         >
-          Publicaciones impresas en risografía, afiches y objetos editoriales producidos en el
-          laboratorio. Envíos a todo el país. Retiro en taller sin costo.
+          Publicaciones impresas en risografía, carteles y objetos editoriales producidos en el
+          laboratorio. Envíos a todo el país. Recoge en el taller sin costo.
         </p>
       </div>
 
@@ -142,7 +142,7 @@ export function TiendaPage() {
           className="text-black/60"
           style={{ fontSize: "clamp(13px, 1.1vw, 17px)", fontWeight: 300 }}
         >
-          ¿Quieres algo que no está acá? Escribinos —{" "}
+          ¿Quieres algo que no está aquí? Escríbenos —{" "}
           <a
             href="mailto:lab.satelital@gmail.com"
             className="underline text-black hover:text-black/60 transition-colors"

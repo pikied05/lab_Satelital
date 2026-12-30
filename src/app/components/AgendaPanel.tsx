@@ -24,15 +24,22 @@ export function AgendaPanel() {
   const cargar = useCallback(async () => {
     const desde = `${mes}-01`;
     const hasta = `${mes}-${dosDigitos(dias)}`;
-    const [ev, ped] = await Promise.all([
+    const [ev, ped, pro, man, tar] = await Promise.all([
       supabase!.from("eventos").select("id, fecha, hora, titulo").gte("fecha", desde).lte("fecha", hasta),
       supabase!.from("pedidos").select("nombre, fecha_entrega").gte("fecha_entrega", desde).lte("fecha_entrega", hasta)
         .not("estado", "in", "(entregado,cancelado)"),
+      supabase!.from("proyectos").select("nombre, fecha_entrega").gte("fecha_entrega", desde).lte("fecha_entrega", hasta)
+        .not("etapa", "in", "(terminado,cancelado)"),
+      supabase!.from("mantenimientos").select("cliente, proximo_cobro").eq("activo", true).gte("proximo_cobro", desde).lte("proximo_cobro", hasta),
+      supabase!.from("tareas").select("texto, fecha").eq("hecha", false).gte("fecha", desde).lte("fecha", hasta),
     ]);
     setError(ev.error || ped.error ? "No se pudo cargar la agenda." : "");
     setItems([
       ...(ev.data ?? []),
       ...(ped.data ?? []).map((p) => ({ fecha: p.fecha_entrega, hora: null, titulo: `Entrega: ${p.nombre}` })),
+      ...(pro.data ?? []).map((p) => ({ fecha: p.fecha_entrega, hora: null, titulo: `Freelance: ${p.nombre}` })),
+      ...(man.data ?? []).map((m) => ({ fecha: m.proximo_cobro, hora: null, titulo: `Cobrar: ${m.cliente}` })),
+      ...(tar.data ?? []).map((t) => ({ fecha: t.fecha, hora: null, titulo: `Tarea: ${t.texto}` })),
     ].sort((x, y) => (x.hora ?? "").localeCompare(y.hora ?? "")));
   }, [mes, dias]);
 

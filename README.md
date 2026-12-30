@@ -12,6 +12,7 @@ Página de Laboratorio Satelital: laboratorio de risografía e impresión de sti
 - Panel privado:
   - **Pedidos:** estado, precio, notas, fecha de entrega y botón de WhatsApp.
   - **Inventario:** existencias y cuándo y cuánto comprar.
+  - **Freelance:** proyectos aparte del laboratorio, con etapas, entregas, pagos, tareas y mantenimientos recurrentes.
   - **Tienda:** productos y abrir o cerrar la tienda.
 - Alertas por correo: pedido nuevo y resumen diario (requiere configurarlas).
 

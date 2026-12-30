@@ -70,7 +70,7 @@ export function ContactoPage() {
               className="text-black"
               style={{ fontSize: "clamp(22px, 2.8vw, 44px)", fontWeight: 300, lineHeight: 1.4 }}
             >
-              Cuentanos tu proyecto y te respondemos en menos de{" "}
+              Cuéntanos tu proyecto y te respondemos en menos de{" "}
               <strong style={{ fontWeight: 700 }}>48 horas hábiles.</strong>
             </p>
           </div>
@@ -285,7 +285,7 @@ export function ContactoPage() {
                   className="text-black/50 uppercase tracking-widest"
                   style={{ fontSize: "clamp(11px, 0.85vw, 13px)", fontWeight: 700 }}
                 >
-                  Cuentanos tu proyecto *
+                  Cuéntanos tu proyecto *
                 </label>
                 <textarea
                   id="mensaje"
@@ -294,7 +294,7 @@ export function ContactoPage() {
                   rows={4}
                   value={form.mensaje}
                   onChange={handleChange}
-                  placeholder="Describí tu idea, el formato, los plazos o cualquier detalle relevante..."
+                  placeholder="Describe tu idea, el formato, los plazos o cualquier detalle relevante..."
                   className="border-b border-black bg-transparent py-2 text-black placeholder:text-black/25 outline-none focus:border-black transition-colors resize-none"
                   style={{ fontSize: "clamp(16px, 1.6vw, 24px)", fontWeight: 300 }}
                 />

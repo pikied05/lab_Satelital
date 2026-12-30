@@ -50,15 +50,15 @@ const servicios: Record<
       "Este catálogo reúne las opciones de producción más comunes para trabajar en risografía. Desde el tipo de papel hasta las opciones de armado final, cada decisión influye en el resultado final del proyecto.",
     specs: [
       { label: "Formato", valor: "Consultable según proyecto" },
-      { label: "Tiraje", valor: "A medida" },
-      { label: "Entrega", valor: "Presupuesto y consulta previa" },
+      { label: "Tiraje", valor: "A la medida" },
+      { label: "Entrega", valor: "Cotización y consulta previa" },
     ],
     papeles: [...papelesDisponiblesBase],
     coloresDisponibles: [...coloresDisponiblesBase],
     proceso: [
-      { paso: "01 — Consulta", descripcion: "Te orientamos según el proyecto, formato, tiraje y estilo visual que buscás." },
+      { paso: "01 — Consulta", descripcion: "Te orientamos según el proyecto, formato, tiraje y estilo visual que buscas." },
       { paso: "02 — Selección de materiales", descripcion: "Elegimos papel, tinta, master, corte y acabados según la pieza." },
-      { paso: "03 — Producción", descripcion: "Armamos la propuesta técnica y te enviamos presupuesto o indicaciones para avanzar." },
+      { paso: "03 — Producción", descripcion: "Armamos la propuesta técnica y te enviamos la cotización o indicaciones para avanzar." },
     ],
     precios: [
       { rango: "Papeles", precio: "Consultar por tipo y gramaje" },
@@ -87,9 +87,9 @@ const servicios: Record<
         { label: "PP + prueba de impresión 3 a 4 tintas", precio: "$550" },
       ],
       encuadernacion: [
-        { label: "Grapado", precio: "Consultar" },
+        { label: "Engrapado", precio: "Consultar" },
         { label: "Costura", precio: "Consultar" },
-        { label: "Encuadernado rústica", precio: "Consultar" },
+        { label: "Encuadernación rústica", precio: "Consultar" },
       ],
       papeles: [
         {
@@ -117,7 +117,7 @@ const servicios: Record<
           colores: [{ nombre: "Blanco", hex: "#f7f4eb" }],
           gsm: "200 gsm",
           dimensiones: "A3 / A4",
-          descripcion: "Cartulina rígida y elegante para afiches, posters y piezas de presentación.",
+          descripcion: "Cartulina rígida y elegante para carteles, pósters y piezas de presentación.",
         },
       ],
     },
@@ -128,9 +128,9 @@ const servicios: Record<
     letra: "A",
     nombre: "Impresión Risográfica",
     categoria: "Servicio base",
-    descripcionCorta: "Impresión en risógrafo con tintas de soja. Tirajes mínimos de 20 ejemplares.",
+    descripcionCorta: "Impresión en risógrafo con tintas de soya. Tirajes mínimos de 20 ejemplares.",
     descripcionLarga:
-      "La risografía es una técnica de impresión stencil que produce resultados únicos e irrepetibles. Cada pasada de tinta tiene su propia textura, y el registro imperfecto entre colores es parte del encanto del proceso. Ideal para fanzines, afiches, papelería y cualquier proyecto que busque una estética editorial artesanal y singular. Trabajamos con tintas de base soja sobre papel sin blanqueadores ópticos.",
+      "La risografía es una técnica de impresión stencil que produce resultados únicos e irrepetibles. Cada pasada de tinta tiene su propia textura, y el registro imperfecto entre colores es parte del encanto del proceso. Ideal para fanzines, carteles, papelería y cualquier proyecto que busque una estética editorial artesanal y singular. Trabajamos con tintas de base de soya sobre papel sin blanqueadores ópticos.",
     specs: [
       { label: "Formatos", valor: "A5 / A4 / A3 / (preguntar por otros)" },
       { label: "Colores por trabajo", valor: "Hasta 5 pasadas de color" },
@@ -143,11 +143,11 @@ const servicios: Record<
     papeles: [...papelesDisponiblesBase],
     coloresDisponibles: [...coloresDisponiblesBase],
     proceso: [
-      { paso: "01 — Envío de archivos", descripcion: "Nos mandás los archivos separados por color en PDF o TIFF 300 dpi, escala de grises. Si necesitás ayuda con la separación, consultá el servicio B." },
-      { paso: "02 — Revisión técnica", descripcion: "Revisamos los archivos dentro de las 48 hs hábiles y te confirmamos que todo esté listo para imprimir. Si hay ajustes menores los hacemos nosotros." },
+      { paso: "01 — Envío de archivos", descripcion: "Nos mandas los archivos separados por color en PDF o TIFF 300 dpi, escala de grises. Si necesitas ayuda con la separación, consulta el servicio B." },
+      { paso: "02 — Revisión técnica", descripcion: "Revisamos los archivos dentro de las 48 horas hábiles y te confirmamos que todo esté listo para imprimir. Si hay ajustes menores los hacemos nosotros." },
       { paso: "03 — Prueba de color", descripcion: "Para tirajes mayores a 100 ejemplares o proyectos con registro de colores, hacemos una prueba de 5 unidades antes de imprimir todo." },
       { paso: "04 — Impresión", descripcion: "Imprimimos en nuestro Riso Graph RP3700. El tiempo de producción varía según el tiraje y la cantidad de colores." },
-      { paso: "05 — Entrega", descripcion: "Retiro en el laboratorio o envío por correo. Embalamos con cuidado para que lleguen en perfecto estado." },
+      { paso: "05 — Entrega", descripcion: "Recoges en el laboratorio o te lo enviamos por paquetería. Embalamos con cuidado para que lleguen en perfecto estado." },
     ],
     precios: [
       { rango: "20 – 50 unidades", precio: "Desde $19 / u." },
@@ -156,7 +156,7 @@ const servicios: Record<
       { rango: "+ 300 unidades", precio: "Precio especial" },
     ],
     notas:
-      "Los precios varían según formato, cantidad de colores y tipo de papel. Pedí un presupuesto con los detalles de tu proyecto.",
+      "Los precios varían según formato, cantidad de colores y tipo de papel. Pide una cotización con los detalles de tu proyecto.",
     tiempoEntrega: "7 a 14 días hábiles según tiraje",
   },
   b: {
@@ -165,7 +165,7 @@ const servicios: Record<
     categoria: "Servicio integral",
     descripcionCorta: "Te acompañamos en el proceso de diseño y adaptación de archivos para risógrafo.",
     descripcionLarga:
-      "No solo imprimimos: también te ayudamos a diseñar. Trabajamos junto a vos desde el concepto hasta el archivo listo para imprimir. Sabemos que adaptar archivos para risografía tiene sus particularidades (separación de canales, gestión de colores, tipografías en bitmap) y nos encargamos de que el resultado sea el mejor posible. Ideal para quien tiene una idea pero no maneja herramientas de diseño o no conoce las especificidades del proceso.",
+      "No solo imprimimos: también te ayudamos a diseñar. Trabajamos contigo desde el concepto hasta el archivo listo para imprimir. Sabemos que adaptar archivos para risografía tiene sus particularidades (separación de canales, gestión de colores, tipografías en bitmap) y nos encargamos de que el resultado sea el mejor posible. Ideal para quien tiene una idea pero no maneja herramientas de diseño o no conoce las especificidades del proceso.",
     specs: [
       { label: "Formatos", valor: "A5 / A4 / A3" },
       { label: "Colores", valor: "1 a 2 colores" },
@@ -177,18 +177,18 @@ const servicios: Record<
     papeles: [...papelesDisponiblesBase],
     coloresDisponibles: [...coloresDisponiblesBase],
     proceso: [
-      { paso: "01 — Brief", descripcion: "Nos contás tu proyecto: qué es, para qué sirve, quién lo va a leer, qué referencias tenés. Cuanto más info, mejor." },
-      { paso: "02 — Propuesta de diseño", descripcion: "En 5 días hábiles te presentamos una propuesta inicial. Ajustamos hasta dos rondas de cambios dentro del presupuesto." },
+      { paso: "01 — Brief", descripcion: "Nos cuentas tu proyecto: qué es, para qué sirve, quién lo va a leer, qué referencias tienes. Entre más información, mejor." },
+      { paso: "02 — Propuesta de diseño", descripcion: "En 5 días hábiles te presentamos una propuesta inicial. La cotización incluye hasta dos rondas de cambios." },
       { paso: "03 — Aprobación y separación", descripcion: "Una vez aprobado el diseño, preparamos los archivos para la máquina: separación de colores y ajuste de tintas." },
-      { paso: "04 — Impresión y entrega", descripcion: "Imprimimos y te avisamos cuando está listo para retirar o coordinar envío." },
+      { paso: "04 — Impresión y entrega", descripcion: "Imprimimos y te avisamos cuando está listo para recoger o coordinar el envío." },
     ],
     precios: [
-      { rango: "Diseño pieza simple (afiche / flyer)", precio: "Desde $35.000" },
+      { rango: "Diseño pieza simple (cartel / flyer)", precio: "Desde $35.000" },
       { rango: "Diseño publicación (hasta 32 pág.)", precio: "Desde $80.000" },
       { rango: "Solo separación de colores", precio: "Desde $15.000" },
     ],
     notas:
-      "El costo de diseño se cotiza por separado de la impresión. Pedí un presupuesto describiendo tu proyecto.",
+      "El costo de diseño se cotiza por separado de la impresión. Pide una cotización describiendo tu proyecto.",
     tiempoEntrega: "10 a 20 días hábiles",
   },
   c: {
@@ -197,39 +197,39 @@ const servicios: Record<
     categoria: "Producción editorial",
     descripcionCorta: "Producción integral: diseño, impresión, plegado y encuadernación artesanal.",
     descripcionLarga:
-      "Este servicio está pensado para autoeditorxs, colectivos y artistas que quieren producir su propia publicación de principio a fin. Nos encargamos de todo el proceso editorial: desde ayudarte a definir el formato hasta tener los ejemplares terminados en tus manos. Trabajamos con encuadernaciones artesanales (costura japonesa, hilo, grapa, encolado) y papeles pensados para risografía. Cada publicación es única.",
+      "Este servicio está pensado para autoeditorxs, colectivos y artistas que quieren producir su propia publicación de principio a fin. Nos encargamos de todo el proceso editorial: desde ayudarte a definir el formato hasta tener los ejemplares terminados en tus manos. Trabajamos con encuadernaciones artesanales (costura japonesa, hilo, grapa, pegado) y papeles pensados para risografía. Cada publicación es única.",
     specs: [
       { label: "Formatos", valor: "A6 / A5 / A4 / plegado / formato libre" },
       { label: "Páginas", valor: "8 a 96 páginas (múltiplos de 4)" },
       { label: "Colores", valor: "1 a 4 colores (consultar)" },
       { label: "Tiraje mínimo", valor: "30 unidades" },
-      { label: "Encuadernación", valor: "Grapa / costura / encolado / rústica" },
+      { label: "Encuadernación", valor: "Grapa / costura / pegado / rústica" },
       { label: "Incluye", valor: "Diseño opcional, impresión, armado y encuadernación" },
     ],
     papeles: [...papelesDisponiblesBase],
     coloresDisponibles: [...coloresDisponiblesBase],
     proceso: [
       { paso: "01 — Concepto y formato", descripcion: "Definimos juntos el formato, la cantidad de páginas, los colores y el tipo de encuadernación según tu proyecto y presupuesto." },
-      { paso: "02 — Maqueta y diseño", descripcion: "Si necesitás diseño, trabajamos la maqueta completa. Si ya tenés archivos, los revisamos y adaptamos para la riso." },
-      { paso: "03 — Prueba editorial", descripcion: "Imprimimos y armamos un ejemplar de prueba para que apruebes antes de tirar toda la edición." },
-      { paso: "04 — Impresión completa", descripcion: "Tiramos todos los pliegos y los organizamos por ejemplar para el armado." },
+      { paso: "02 — Maqueta y diseño", descripcion: "Si necesitas diseño, trabajamos la maqueta completa. Si ya tienes archivos, los revisamos y adaptamos para la riso." },
+      { paso: "03 — Prueba editorial", descripcion: "Imprimimos y armamos un ejemplar de prueba para que apruebes antes de imprimir toda la edición." },
+      { paso: "04 — Impresión completa", descripcion: "Imprimimos todos los pliegos y los organizamos por ejemplar para el armado." },
       { paso: "05 — Encuadernación y entrega", descripcion: "Armamos y encuadernamos a mano. El tiempo de encuadernación varía según la complejidad y el tiraje." },
     ],
     precios: [
       { rango: "Fanzine 8 pág. A5 / 30 u.", precio: "Desde $95.000" },
       { rango: "Publicación 32 pág. A5 / 50 u.", precio: "Desde $280.000" },
       { rango: "Libro 64 pág. A5 / 100 u.", precio: "Desde $520.000" },
-      { rango: "Edición especial / formato libre", precio: "Presupuesto a medida" },
+      { rango: "Edición especial / formato libre", precio: "Cotización a la medida" },
     ],
     notas:
-      "Cada publicación se cotiza por separado. Contanos tu proyecto y te armamos un presupuesto detallado.",
+      "Cada publicación se cotiza por separado. Cuéntanos tu proyecto y te hacemos una cotización detallada.",
     tiempoEntrega: "15 a 30 días hábiles según complejidad",
   },
   d: {
     letra: "D",
     nombre: "Impresión Libre / Auto-operada",
     categoria: "Para la comunidad",
-    descripcionCorta: "Alquilá tiempo en nuestra máquina y operá vos mismx. Para integrantes de la red.",
+    descripcionCorta: "Renta tiempo en nuestra máquina y opérala tú mismx. Para integrantes de la red.",
     descripcionLarga:
       "Este servicio está disponible para quienes ya pasaron por nuestro taller de introducción a la risografía y quieren usar la máquina de forma independiente. Es una modalidad pensada para artistas y autoeditorxs que quieren tener control total del proceso: elegir la tinta, ajustar la velocidad, experimentar con el registro. El espacio es compartido y el tiempo se reserva con anticipación.",
     specs: [
@@ -244,11 +244,11 @@ const servicios: Record<
     papeles: [...papelesDisponiblesBase],
     coloresDisponibles: [...coloresDisponiblesBase],
     proceso: [
-      { paso: "01 — Requisito previo", descripcion: "Verificamos que hayas completado el taller introductorio. Si no lo hiciste, te inscribimos en la próxima fecha." },
-      { paso: "02 — Reserva de turno", descripcion: "Reservás tu turno con al menos 72 hs de anticipación. Los turnos son de 3 horas, martes a sábado." },
-      { paso: "03 — Preparación de archivos", descripcion: "Llegás con tus archivos listos en PDF o TIFF en escala de grises. El laboratorio tiene una computadora disponible como respaldo." },
-      { paso: "04 — Sesión de impresión", descripcion: "Operás la máquina de forma autónoma. Hay una persona del laboratorio disponible para consultas técnicas puntuales." },
-      { paso: "05 — Cierre y limpieza", descripcion: "Al finalizar dejás la máquina limpia y el espacio en condiciones. Parte del acuerdo de la red." },
+      { paso: "01 — Requisito previo", descripcion: "Verificamos que hayas completado el taller introductorio. Si no lo has hecho, te inscribimos en la próxima fecha." },
+      { paso: "02 — Reserva de turno", descripcion: "Reservas tu turno con al menos 72 horas de anticipación. Los turnos son de 3 horas, martes a sábado." },
+      { paso: "03 — Preparación de archivos", descripcion: "Llegas con tus archivos listos en PDF o TIFF en escala de grises. El laboratorio tiene una computadora disponible como respaldo." },
+      { paso: "04 — Sesión de impresión", descripcion: "Operas la máquina de forma autónoma. Hay una persona del laboratorio disponible para consultas técnicas puntuales." },
+      { paso: "05 — Cierre y limpieza", descripcion: "Al terminar dejas la máquina limpia y el espacio en condiciones. Parte del acuerdo de la red." },
     ],
     precios: [
       { rango: "Turno 3 horas (socios)", precio: "$18.000" },
@@ -257,7 +257,7 @@ const servicios: Record<
       { rango: "Membresía mensual (socios)", precio: "$35.000 / mes" },
     ],
     notas:
-      "Para ser parte de la red y acceder a tarifas de socios, consultanos sobre la membresía del laboratorio.",
+      "Para ser parte de la red y acceder a tarifas de socios, pregúntanos por la membresía del laboratorio.",
     tiempoEntrega: "Disponibilidad sujeta a agenda",
   },
 };
@@ -722,7 +722,7 @@ export function ImprentaDetalle() {
               className="text-white/70"
               style={{ fontSize: "clamp(16px, 1.6vw, 24px)", fontWeight: 300, lineHeight: 1.5 }}
             >
-              ¿Te interesa este servicio? Escribinos y te armamos un presupuesto a medida.
+              ¿Te interesa este servicio? Escríbenos y te hacemos una cotización a tu medida.
             </p>
             <Link
               to={contactoUrl}

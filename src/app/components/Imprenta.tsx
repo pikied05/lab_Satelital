@@ -21,7 +21,7 @@ const servicios = [
     formatos: "A5 / A4 / A3 ",
     colores: "Hasta 5 colores por trabajo",
     detalle:
-      "Impresión en risógrafo con tintas de soja en papel reciclado o de tu elección. Tiradas mínimas de 20 ejemplares. Apto para fanzines, afiches, papelería y publicaciones.",
+      "Impresión en risógrafo con tintas de soya en papel reciclado o de tu elección. Tirajes mínimos de 20 ejemplares. Apto para fanzines, carteles, papelería y publicaciones.",
     tirada: "Desde 20 unidades",
   },
   {
@@ -51,7 +51,7 @@ const servicios = [
     formatos: "Variable",
     colores: "1 color",
     detalle:
-      "Alquilá tiempo en nuestra máquina y operá vos mismx. Requiere haber completado el taller introductorio. Disponible para integrantes de la red.",
+      "Renta tiempo en nuestra máquina y opérala tú mismx. Requiere haber completado el taller introductorio. Disponible para integrantes de la red.",
     tirada: "Sin mínimo",
   },
 ];

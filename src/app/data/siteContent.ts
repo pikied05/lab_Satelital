@@ -37,7 +37,7 @@ export const siteContent = {
       "Otro",
     ],
     mensajeAyuda:
-      "☆ Para consultas de talleres incluye la fecha de interés. Para imprenta, el formato y tiraje aproximado. Así podemos darte un presupuesto más preciso.",
+      "☆ Para consultas de talleres incluye la fecha de interés. Para imprenta, el formato y tiraje aproximado. Así podemos darte una cotización más precisa.",
     responseTime: "menos de 48 horas hábiles",
   },
   talleres: [
@@ -115,7 +115,7 @@ export const siteContent = {
       { nombre: "Azul Medio", hex: "#3255a4" },
       { nombre: "Amarillo", hex: "#ffe800" },
       { nombre: "Naranja", hex: "#ff6c2f" },
-      { nombre: "Rosa Flourescente", hex: "#ff48b0" },
+      { nombre: "Rosa Fluorescente", hex: "#ff48b0" },
     ],
   },
 };
