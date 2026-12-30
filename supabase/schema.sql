@@ -129,3 +129,13 @@ alter table public.eventos enable row level security;
 create policy "agenda" on public.eventos for all to authenticated
   using ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com')
   with check ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com');
+
+-- ───── Cotizador (los precios se cargan aparte: este repo es público) ─────
+create table public.precios (
+  id int primary key check (id = 1),
+  datos jsonb not null
+);
+alter table public.precios enable row level security;
+create policy "precios" on public.precios for all to authenticated
+  using ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com');
