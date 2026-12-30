@@ -4,6 +4,8 @@ import { Producto } from "./tiendaData";
 import { PedidosPanel } from "./PedidosPanel";
 import { InventarioPanel } from "./InventarioPanel";
 import { FinanzasPanel } from "./FinanzasPanel";
+import { AgendaPanel } from "./AgendaPanel";
+import { ReportesPanel } from "./ReportesPanel";
 
 const NR = "'Neue Regrade', sans-serif";
 
@@ -312,7 +314,7 @@ function ProductoModal({
 function PanelView() {
   const { logout, productos, addProducto, updateProducto, deleteProducto, tiendaActiva, setTiendaActiva } = useAdmin();
   const [modal, setModal] = useState<null | (Omit<Producto, "id"> & { id?: string })>(null);
-  const [vista, setVista] = useState<"pedidos" | "inventario" | "finanzas" | "tienda">("pedidos");
+  const [vista, setVista] = useState<"pedidos" | "agenda" | "inventario" | "finanzas" | "reportes" | "tienda">("pedidos");
   const [confirmarEliminar, setConfirmarEliminar] = useState<string | null>(null);
 
   const abrirNuevo = () => setModal({ ...productoVacio });
@@ -337,7 +339,7 @@ function PanelView() {
             PANEL DE ADMINISTRACIÓN
           </h1>
           <span className="text-black/30" style={{ fontSize: 14 }}>—</span>
-          <a href="/" className="text-black/50 hover:text-black transition-colors" style={{ fontSize: 14, fontWeight: 600 }}>
+          <a href={import.meta.env.BASE_URL} className="text-black/50 hover:text-black transition-colors" style={{ fontSize: 14, fontWeight: 600 }}>
             Ver sitio →
           </a>
         </div>
@@ -350,17 +352,18 @@ function PanelView() {
         </button>
       </div>
 
-      <div className="flex border-b border-black">
-        {(["pedidos", "inventario", "finanzas", "tienda"] as const).map((v) => (
+      <div className="flex overflow-x-auto border-b border-black">
+        {(["pedidos", "agenda", "inventario", "finanzas", "reportes", "tienda"] as const).map((v) => (
           <button key={v} onClick={() => setVista(v)}
-            className={`flex-1 py-3 uppercase ${vista === v ? "bg-black text-white" : "bg-white text-black"}`}
+            className={`flex-1 px-4 py-3 uppercase ${vista === v ? "bg-black text-white" : "bg-white text-black"}`}
             style={{ fontSize: 14, fontWeight: 700 }}>
             {v}
           </button>
         ))}
       </div>
 
-      {vista === "pedidos" ? <PedidosPanel /> : vista === "inventario" ? <InventarioPanel /> : vista === "finanzas" ? <FinanzasPanel /> : (<>
+      {vista === "pedidos" ? <PedidosPanel /> : vista === "inventario" ? <InventarioPanel /> : vista === "finanzas" ? <FinanzasPanel />
+        : vista === "agenda" ? <AgendaPanel /> : vista === "reportes" ? <ReportesPanel /> : (<>
       {/* Toggle tienda */}
       <div className={`border-b border-black px-8 lg:px-16 py-5 flex items-center justify-between ${tiendaActiva ? "bg-white" : "bg-[#d9d9d9]"}`}>
         <div>
