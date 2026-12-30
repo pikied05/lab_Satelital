@@ -94,3 +94,10 @@ create policy "inventario" on public.insumos for all to authenticated
 create policy "movimientos" on public.movimientos for all to authenticated
   using ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com')
   with check ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com');
+
+-- ───── Origen del pedido y teléfono opcional ─────
+alter table public.pedidos
+  add column origen text not null default 'Página web' check (char_length(origen) <= 120);
+alter table public.pedidos drop constraint pedidos_telefono_check;
+alter table public.pedidos add constraint pedidos_telefono_check
+  check (telefono = '' or char_length(telefono) between 8 and 25);

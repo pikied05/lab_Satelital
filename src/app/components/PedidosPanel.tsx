@@ -25,7 +25,7 @@ function Tarjeta({ p, guardar }: { p: Pedido; guardar: (id: string, c: Partial<P
         <div>
           <p style={{ fontSize: 18, fontWeight: 700 }}>{p.nombre}</p>
           <p className="text-black/50" style={{ fontSize: 13 }}>
-            {p.servicio || "Sin servicio"} · recibido {new Date(p.creado).toLocaleDateString("es-MX")}
+            {p.origen} · {p.servicio || "Sin servicio"} · recibido {new Date(p.creado).toLocaleDateString("es-MX")}
           </p>
         </div>
         <select value={p.estado} onChange={(e) => guardar(p.id, { estado: e.target.value as Estado })} className={campo}>
@@ -50,7 +50,7 @@ function Tarjeta({ p, guardar }: { p: Pedido; guardar: (id: string, c: Partial<P
         </label>
       </div>
       <div className="flex gap-2" style={{ fontSize: 13, fontWeight: 600 }}>
-        <a href={linkWhatsApp(p)} target="_blank" rel="noopener noreferrer" className={boton}>WhatsApp</a>
+        {p.telefono && <a href={linkWhatsApp(p)} target="_blank" rel="noopener noreferrer" className={boton}>WhatsApp</a>}
         {p.email.includes("@") && <a href={`mailto:${p.email}`} className={boton}>Correo</a>}
       </div>
     </div>
@@ -59,7 +59,7 @@ function Tarjeta({ p, guardar }: { p: Pedido; guardar: (id: string, c: Partial<P
 
 // Para pedidos que llegan por WhatsApp, Instagram o en persona
 function NuevoPedido({ alGuardar }: { alGuardar: () => void }) {
-  const vacio = { nombre: "", telefono: "", email: "", mensaje: "", fecha_entrega: "" };
+  const vacio = { origen: "WhatsApp", detalle: "", nombre: "", telefono: "", email: "", mensaje: "", fecha_entrega: "" };
   const [abierto, setAbierto] = useState(false);
   const [form, setForm] = useState(vacio);
   const [error, setError] = useState(false);
@@ -68,8 +68,9 @@ function NuevoPedido({ alGuardar }: { alGuardar: () => void }) {
   const enviar = async (e: React.FormEvent) => {
     e.preventDefault();
     setGuardando(true);
+    const { origen, detalle, ...datos } = form;
     const { error } = await supabase!.from("pedidos").insert({
-      ...form, email: form.email || "sin correo", fecha_entrega: form.fecha_entrega || null,
+      ...datos, origen: detalle ? `${origen} · ${detalle}` : origen, email: form.email || "sin correo", fecha_entrega: form.fecha_entrega || null,
     });
     setGuardando(false);
     setError(!!error);
@@ -85,9 +86,25 @@ function NuevoPedido({ alGuardar }: { alGuardar: () => void }) {
 
   return (
     <form onSubmit={enviar} className="border border-black p-5 flex flex-col gap-3" style={{ fontSize: 13 }}>
+      <label className="flex flex-col">
+        ¿De dónde vino?
+        <select className={campo} value={form.origen}
+          onChange={(e) => setForm({ ...form, origen: e.target.value, detalle: "" })}>
+          <option>WhatsApp</option>
+          <option>Instagram</option>
+          <option>Otro</option>
+        </select>
+      </label>
+      {form.origen !== "WhatsApp" && (
+        <label className="flex flex-col">
+          {form.origen === "Instagram" ? "Usuario de Instagram *" : "Especifica *"}
+          <input required maxLength={100} className={campo} value={form.detalle}
+            onChange={(e) => setForm({ ...form, detalle: e.target.value })} />
+        </label>
+      )}
       {([
         ["nombre", "Nombre *", "text", true],
-        ["telefono", "WhatsApp * (10 dígitos)", "tel", true],
+        ["telefono", form.origen === "WhatsApp" ? "Teléfono * (10 dígitos)" : "Teléfono (opcional)", "tel", form.origen === "WhatsApp"],
         ["email", "Correo (opcional)", "email", false],
         ["mensaje", "Qué quiere *", "text", true],
         ["fecha_entrega", "Fecha de entrega", "date", false],

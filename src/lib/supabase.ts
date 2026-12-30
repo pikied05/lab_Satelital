@@ -23,6 +23,7 @@ export type Pedido = {
   nombre: string;
   email: string;
   telefono: string;
+  origen: string;
   servicio: string;
   tiraje: string;
   mensaje: string;
