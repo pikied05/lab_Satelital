@@ -35,7 +35,10 @@ function partir(t: string, max: number) {
   return renglones;
 }
 
-export function dibujar(fecha: string, descripcion: string[], lineas: Linea[], fuentes = "") {
+// Imágenes incrustadas (data URL) para que el SVG y el PNG no dependan de otros archivos
+export type Arte = { logo: string; mago: string };
+
+export function dibujar(fecha: string, descripcion: string[], lineas: Linea[], arte: Arte, fuentes = "") {
   const X = [153, 420, 595, 802, 1072]; // bordes de columnas
   const texto = (x: number, y: number, t: string, peso: number, tam: number, extra = "") =>
     `<text x="${x}" y="${y}" font-family="Neue Regrade" font-weight="${peso}" font-size="${tam}" ${extra}>${esc(t)}</text>`;
@@ -70,7 +73,10 @@ export function dibujar(fecha: string, descripcion: string[], lineas: Linea[], f
   }
   p.push(texto(X[4] - 50, y + 44, pesos(totalDe(lineas)), 700, 32, der));
 
-  const alto = Math.max(910, y + 250); // deja lugar para el logo y el dibujo
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="${alto}" viewBox="0 0 1180 ${alto}">${fuentes}` +
+  const alto = Math.max(910, y + 285); // deja lugar para el logo y el dibujo
+  const imagen = (href: string, x: number, w: number, h: number, ajuste: string) =>
+    href && `<image href="${href}" xlink:href="${href}" x="${x}" y="${alto - h - 14}" width="${w}" height="${h}" preserveAspectRatio="${ajuste}"/>`;
+  p.push(imagen(arte.logo, 38, 180, 190, "xMinYMax meet"), imagen(arte.mago, 920, 220, 240, "xMaxYMax meet"));
+  return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1180" height="${alto}" viewBox="0 0 1180 ${alto}">${fuentes}` +
     `<rect width="1180" height="${alto}" fill="#dcebd3"/>${p.join("")}</svg>`;
 }
