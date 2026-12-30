@@ -4,7 +4,7 @@ import { dibujar, Escala, Linea, pesos, precioEscala, Precios, saltoBarato, tota
 import { panel, campo, etiqueta, boton, botonPrincipal } from "./estilos";
 
 const NR = "'Neue Regrade', sans-serif";
-const TARIFAS = { publico: "Público", ibero: "Ibero / talleres" } as const;
+const TARIFAS = { publico: "Público", ibero: "Estudiante" } as const;
 type Clave = keyof typeof TARIFAS;
 
 // La vista previa y el PNG necesitan la tipografía incrustada
