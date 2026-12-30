@@ -59,18 +59,49 @@ function EditorPrecios({ inicial, guardar }: { inicial: Precios; guardar: (p: Pr
   const precio = (titulo: string, valor: number, poner: (c: Precios, n: number) => void) => (
     <Numero key={titulo} titulo={titulo} valor={valor} paso={0.5} cambiar={(n) => cambiar((c) => poner(c, n))} />
   );
-  const escala = (k: Clave, cual: "master" | "pasada", nombre: string) =>
-    p.tarifas[k][cual].map((e, i) =>
-      precio(`${nombre} desde ${e.desde}`, e.precio, (c, n) => { c.tarifas[k][cual][i].precio = n; }));
+  const escala = (k: Clave, cual: "master" | "pasada", nombre: string) => (
+    <div className="flex flex-col gap-2">
+      <p style={{ fontWeight: 700 }}>{nombre}</p>
+      {p.tarifas[k][cual].map((e, i) => (
+        <div key={i} className="grid grid-cols-[1fr_1fr_32px] gap-2 items-end">
+          {i === 0
+            ? <label className={etiqueta}>Desde (piezas)<input disabled className={`${campo} opacity-50`} value={1} /></label>
+            : <Numero titulo="Desde (piezas)" min={1} valor={e.desde}
+                cambiar={(n) => cambiar((c) => { c.tarifas[k][cual][i].desde = Math.round(n); })} />}
+          <Numero titulo="Precio c/u" valor={e.precio} paso={0.5}
+            cambiar={(n) => cambiar((c) => { c.tarifas[k][cual][i].precio = n; })} />
+          {i > 0 && (
+            <button className="h-10 text-black/40 hover:text-red-600" title="Quitar rango"
+              onClick={() => cambiar((c) => { c.tarifas[k][cual].splice(i, 1); })}>✕</button>
+          )}
+        </div>
+      ))}
+      <button className={`${boton} self-start`} onClick={() => cambiar((c) => {
+        const ultimo = c.tarifas[k][cual][c.tarifas[k][cual].length - 1];
+        c.tarifas[k][cual].push({ desde: ultimo.desde * 2, precio: ultimo.precio });
+      })}>+ Rango</button>
+    </div>
+  );
+
+  // Cada rango debe empezar en una cantidad mayor que el anterior
+  const desordenado = (Object.keys(TARIFAS) as Clave[]).some((k) => (["master", "pasada"] as const).some((cual) =>
+    p.tarifas[k][cual].some((e, i, lista) => i > 0 && e.desde <= lista[i - 1].desde)));
+
+  const alGuardar = async () => {
+    if (desordenado) return setAviso("Revisa los rangos: cada uno debe empezar en una cantidad mayor que el anterior.");
+    setAviso((await guardar(p)) ? "Precios guardados." : "No se guardó, intenta otra vez.");
+  };
 
   return (
     <div className="border border-black rounded-[8px] p-5 flex flex-col gap-4" style={{ fontSize: 13 }}>
       {(Object.keys(TARIFAS) as Clave[]).map((k) => (
         <div key={k} className="flex flex-col gap-2">
           <h3 style={{ fontSize: 16, fontWeight: 700 }}>{TARIFAS[k]}</h3>
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 items-end">
-            {escala(k, "master", "Master")}
-            {escala(k, "pasada", "Pasada")}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
+            {escala(k, "master", "Masters")}
+            {escala(k, "pasada", "Pasadas")}
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
             {p.tarifas[k].preprensa.map((x, i) =>
               precio(x.nombre, x.precio, (c, n) => { c.tarifas[k].preprensa[i].precio = n; }))}
           </div>
@@ -81,8 +112,7 @@ function EditorPrecios({ inicial, guardar }: { inicial: Precios; guardar: (p: Pr
         {p.papeles.map((x, i) => precio(x.nombre, x.precio, (c, n) => { c.papeles[i].precio = n; }))}
       </div>
       <div className="flex gap-3 items-center">
-        <button className={botonPrincipal} onClick={async () =>
-          setAviso((await guardar(p)) ? "Precios guardados." : "No se guardó, intenta otra vez.")}>Guardar precios</button>
+        <button className={botonPrincipal} onClick={alGuardar}>Guardar precios</button>
         <span>{aviso}</span>
       </div>
     </div>
