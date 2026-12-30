@@ -2,9 +2,9 @@ import { useCallback, useEffect, useState } from "react";
 import { supabase } from "../../lib/supabase";
 import { calcular, Insumo } from "../../../supabase/functions/avisos/calculo";
 
+import { panel, campo, etiqueta, boton, botonPrincipal } from "./estilos";
+
 const NR = "'Neue Regrade', sans-serif";
-const campo = "border-b border-black bg-transparent py-1 outline-none";
-const boton = "border border-black rounded-[6px] px-4 py-1.5 hover:bg-black hover:text-white";
 const vacio = { nombre: "", unidad: "tubos", stock: "0", minimo: "1", dias_entrega: "7" };
 
 function enDias(n: number) {
@@ -56,7 +56,7 @@ export function InventarioPanel() {
   };
 
   return (
-    <div className="px-8 lg:px-16 py-6 flex flex-col gap-5" style={{ fontFamily: NR }}>
+    <div className={panel} style={{ fontFamily: NR }}>
       {error && <p className="text-red-600">{error}</p>}
       {insumos.map((i) => {
         const c = calcular(i);
@@ -81,21 +81,21 @@ export function InventarioPanel() {
         );
       })}
 
-      <form onSubmit={agregar} className="border border-black p-5 flex gap-4 flex-wrap items-end" style={{ fontSize: 13 }}>
+      <form onSubmit={agregar} className="border border-black rounded-[8px] p-5 grid grid-cols-1 sm:grid-cols-3 gap-4 items-end" style={{ fontSize: 13 }}>
         {([
           ["nombre", "Insumo (ej. Tinta azul)", "text"],
           ["unidad", "Unidad", "text"],
           ["stock", "Tienes", "number"],
           ["minimo", "Mínimo", "number"],
           ["dias_entrega", "Días que tarda en llegar", "number"],
-        ] as const).map(([k, etiqueta, tipo]) => (
-          <label key={k} className="flex flex-col">
-            {etiqueta}
+        ] as const).map(([k, titulo, tipo]) => (
+          <label key={k} className={etiqueta}>
+            {titulo}
             <input required type={tipo} min={0} step={k === "dias_entrega" ? 1 : "any"} className={campo}
               value={nuevo[k]} onChange={(e) => setNuevo({ ...nuevo, [k]: e.target.value })} />
           </label>
         ))}
-        <button type="submit" className={boton} style={{ fontWeight: 600 }}>+ Agregar</button>
+        <button type="submit" className={botonPrincipal}>+ Agregar</button>
       </form>
     </div>
   );

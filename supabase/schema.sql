@@ -101,3 +101,17 @@ alter table public.pedidos
 alter table public.pedidos drop constraint pedidos_telefono_check;
 alter table public.pedidos add constraint pedidos_telefono_check
   check (telefono = '' or char_length(telefono) between 8 and 25);
+
+-- ───── Finanzas ─────
+create table public.finanzas (
+  id bigint generated always as identity primary key,
+  fecha date not null default current_date,
+  tipo text not null check (tipo in ('ingreso','gasto')),
+  linea text not null,
+  concepto text not null check (char_length(concepto) between 1 and 200),
+  monto numeric(12,2) not null check (monto > 0)
+);
+alter table public.finanzas enable row level security;
+create policy "finanzas" on public.finanzas for all to authenticated
+  using ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com')
+  with check ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com');
