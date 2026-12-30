@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
-import { supabase, ESTADOS, Estado, Pedido } from "../../lib/supabase";
+import { supabase, COLOR_ESTADO, ESTADOS, Estado, Pedido } from "../../lib/supabase";
 
-import { panel, campo, etiqueta, boton, botonPrincipal } from "./estilos";
+import { panel, campo, etiqueta, boton, botonPrincipal, cinta } from "./estilos";
 
 const NR = "'Neue Regrade', sans-serif";
 
@@ -16,7 +16,9 @@ function linkWhatsApp(p: Pedido) {
   return `https://wa.me/${tel}?text=${encodeURIComponent(texto)}`;
 }
 
-function Tarjeta({ p, guardar }: { p: Pedido; guardar: (id: string, c: Partial<Pedido>) => void }) {
+function Tarjeta({ p, guardar, cotizar }: {
+  p: Pedido; guardar: (id: string, c: Partial<Pedido>) => void; cotizar: (id: string) => void;
+}) {
   const cerrado = p.estado === "entregado" || p.estado === "cancelado";
   const urgente = !cerrado && !!p.fecha_entrega && p.fecha_entrega <= hoyLocal();
   return (
@@ -28,8 +30,11 @@ function Tarjeta({ p, guardar }: { p: Pedido; guardar: (id: string, c: Partial<P
             {p.origen} · {p.servicio || "Sin servicio"} · recibido {new Date(p.creado).toLocaleDateString("es-MX")}
           </p>
         </div>
-        <select value={p.estado} onChange={(e) => guardar(p.id, { estado: e.target.value as Estado })} className={campo}>
-          {Object.entries(ESTADOS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+        <select value={p.estado} onChange={(e) => guardar(p.id, { estado: e.target.value as Estado })}
+          aria-label={`Etapa de ${p.nombre}`} title="Cambiar etapa"
+          className="appearance-none cursor-pointer self-start text-center px-6 h-9 -rotate-2 outline-none focus-visible:underline"
+          style={{ ...cinta(...COLOR_ESTADO[p.estado]), fontSize: 14, fontWeight: 700 }}>
+          {Object.entries(ESTADOS).map(([k, v]) => <option key={k} value={k} style={{ background: "#fff", color: "#000" }}>{v}</option>)}
         </select>
       </div>
       <p className="whitespace-pre-wrap" style={{ fontSize: 14 }}>{p.mensaje}</p>
@@ -49,7 +54,8 @@ function Tarjeta({ p, guardar }: { p: Pedido; guardar: (id: string, c: Partial<P
           <input defaultValue={p.notas} className={campo} onBlur={(e) => guardar(p.id, { notas: e.target.value })} />
         </label>
       </div>
-      <div className="flex gap-2" style={{ fontSize: 13, fontWeight: 600 }}>
+      <div className="flex gap-2 flex-wrap" style={{ fontSize: 13, fontWeight: 600 }}>
+        {!cerrado && <button onClick={() => cotizar(p.id)} className={boton}>Cotizar</button>}
         {p.telefono && <a href={linkWhatsApp(p)} target="_blank" rel="noopener noreferrer" className={boton}>WhatsApp</a>}
         {p.email.includes("@") && <a href={`mailto:${p.email}`} className={boton}>Correo</a>}
       </div>
@@ -125,7 +131,7 @@ function NuevoPedido({ alGuardar }: { alGuardar: () => void }) {
   );
 }
 
-export function PedidosPanel() {
+export function PedidosPanel({ cotizar }: { cotizar: (id: string) => void }) {
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [filtro, setFiltro] = useState<Estado | "pendientes">("pendientes");
   const [error, setError] = useState("");
@@ -156,7 +162,9 @@ export function PedidosPanel() {
     <div className={panel} style={{ fontFamily: NR }}>
       <div className="flex gap-2 flex-wrap" style={{ fontSize: 13, fontWeight: 600 }}>
         {(["pendientes", ...Object.keys(ESTADOS)] as (Estado | "pendientes")[]).map((e) => (
-          <button key={e} onClick={() => setFiltro(e)} className={`${boton} ${filtro === e ? "bg-black text-white" : ""}`}>
+          <button key={e} onClick={() => setFiltro(e)} aria-pressed={filtro === e}
+            className={`px-4 h-8 ${filtro === e ? "underline underline-offset-4" : "opacity-75 hover:opacity-100"}`}
+            style={{ ...(e === "pendientes" ? cinta("#000", "#fff") : cinta(...COLOR_ESTADO[e])), fontWeight: filtro === e ? 700 : 500 }}>
             {e === "pendientes" ? "Pendientes" : ESTADOS[e]} (
             {pedidos.filter((p) => e === "pendientes" ? p.estado !== "entregado" && p.estado !== "cancelado" : p.estado === e).length})
           </button>
@@ -165,7 +173,7 @@ export function PedidosPanel() {
       <NuevoPedido alGuardar={cargar} />
       {error && <p className="text-red-600">{error}</p>}
       {!visibles.length && !error && <p className="text-black/40">No hay pedidos aquí.</p>}
-      {visibles.map((p) => <Tarjeta key={p.id} p={p} guardar={guardar} />)}
+      {visibles.map((p) => <Tarjeta key={p.id} p={p} guardar={guardar} cotizar={cotizar} />)}
     </div>
   );
 }

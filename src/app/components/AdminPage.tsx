@@ -315,6 +315,7 @@ function ProductoModal({
 function PanelView() {
   const { logout, productos, addProducto, updateProducto, deleteProducto, tiendaActiva, setTiendaActiva } = useAdmin();
   const [modal, setModal] = useState<null | (Omit<Producto, "id"> & { id?: string })>(null);
+  const [pedidoACotizar, setPedidoACotizar] = useState("");
   const [vista, setVista] = useState<"pedidos" | "cotizar" | "agenda" | "inventario" | "finanzas" | "reportes" | "tienda">("pedidos");
   const [confirmarEliminar, setConfirmarEliminar] = useState<string | null>(null);
 
@@ -355,7 +356,7 @@ function PanelView() {
 
       <div className="flex overflow-x-auto border-b border-black">
         {(["pedidos", "cotizar", "agenda", "inventario", "finanzas", "reportes", "tienda"] as const).map((v) => (
-          <button key={v} onClick={() => setVista(v)}
+          <button key={v} onClick={() => { setPedidoACotizar(""); setVista(v); }}
             className={`flex-1 px-4 py-3 uppercase ${vista === v ? "bg-black text-white" : "bg-white text-black"}`}
             style={{ fontSize: 14, fontWeight: 700 }}>
             {v}
@@ -363,7 +364,7 @@ function PanelView() {
         ))}
       </div>
 
-      {vista === "pedidos" ? <PedidosPanel /> : vista === "cotizar" ? <CotizadorPanel /> : vista === "inventario" ? <InventarioPanel /> : vista === "finanzas" ? <FinanzasPanel />
+      {vista === "pedidos" ? <PedidosPanel cotizar={(id) => { setPedidoACotizar(id); setVista("cotizar"); }} /> : vista === "cotizar" ? <CotizadorPanel key={pedidoACotizar} pedidoInicial={pedidoACotizar} /> : vista === "inventario" ? <InventarioPanel /> : vista === "finanzas" ? <FinanzasPanel />
         : vista === "agenda" ? <AgendaPanel /> : vista === "reportes" ? <ReportesPanel /> : (<>
       {/* Toggle tienda */}
       <div className={`border-b border-black px-8 lg:px-16 py-5 flex items-center justify-between ${tiendaActiva ? "bg-white" : "bg-[#d9d9d9]"}`}>

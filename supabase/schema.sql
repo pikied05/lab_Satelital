@@ -139,3 +139,15 @@ alter table public.precios enable row level security;
 create policy "precios" on public.precios for all to authenticated
   using ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com')
   with check ((auth.jwt() ->> 'email') = 'lab.satelital@gmail.com');
+
+-- ───── Categorías del inventario ─────
+alter table public.insumos add column if not exists categoria text not null default 'Otros'
+  check (categoria in ('Tintas', 'Papel', 'Masters', 'Vinil y adhesivos', 'Otros'));
+
+update public.insumos set categoria = case
+  when nombre ilike '%tinta%' then 'Tintas'
+  when nombre ilike '%master%' or nombre ilike '%máster%' then 'Masters'
+  when nombre ilike '%vinil%' or nombre ilike '%adhesiv%' or nombre ilike '%sticker%' then 'Vinil y adhesivos'
+  when nombre ilike any (array['%papel%', '%bond%', '%bristol%', '%rives%', '%cartoncillo%', '%opalina%', '%couch%', '%sulfatad%']) then 'Papel'
+  else 'Otros' end
+where categoria = 'Otros';

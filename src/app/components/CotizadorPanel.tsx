@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { supabase } from "../../lib/supabase";
+import { supabase, ESTADOS, Pedido } from "../../lib/supabase";
 import { Arte, dibujar, Escala, Linea, pesos, precioEscala, Precios, saltoBarato, totalDe } from "../../lib/cotizacion";
 import { panel, campo, etiqueta, boton, botonPrincipal } from "./estilos";
 
@@ -137,7 +137,10 @@ function EditorPrecios({ inicial, guardar }: { inicial: Precios; guardar: (p: Pr
   );
 }
 
-export function CotizadorPanel() {
+export function CotizadorPanel({ pedidoInicial = "" }: { pedidoInicial?: string }) {
+  const [pedidos, setPedidos] = useState<Pedido[]>([]);
+  const [pedidoId, setPedidoId] = useState("");
+  const [avisoPedido, setAvisoPedido] = useState("");
   const [precios, setPrecios] = useState<Precios | null>(null);
   const [error, setError] = useState("");
   const [fuentes, setFuentes] = useState("");
@@ -151,7 +154,23 @@ export function CotizadorPanel() {
   const [ajustes, setAjustes] = useState<Record<string, number>>({});
   const poner = (c: Partial<typeof f>) => setF((x) => ({ ...x, ...c }));
 
+  const elegirPedido = (id: string, lista = pedidos) => {
+    const p = lista.find((x) => x.id === id);
+    setPedidoId(p ? id : "");
+    setAvisoPedido("");
+    setAjustes({});
+    if (!p) return;
+    const copias = Number(p.tiraje?.replace(/(\d),(?=\d{3})/g, "$1").match(/\d+/)?.[0]);
+    poner({ trabajo: p.nombre.slice(0, 80), ...(copias > 0 ? { ejemplares: copias } : {}) });
+  };
+
   useEffect(() => {
+    supabase!.from("pedidos").select("*").not("estado", "in", "(entregado,cancelado)").order("creado", { ascending: false })
+      .then(({ data, error }) => {
+        if (error) return setAvisoPedido("No se pudieron cargar los pedidos.");
+        setPedidos(data as Pedido[]);
+        if (pedidoInicial) elegirPedido(pedidoInicial, data as Pedido[]);
+      });
     supabase!.from("precios").select("datos").eq("id", 1).maybeSingle().then(({ data, error }) => {
       if (error || !data) setError("Falta crear la tabla de precios en Supabase, o no se pudo leer.");
       else setPrecios(data.datos as Precios);
@@ -229,8 +248,34 @@ export function CotizadorPanel() {
     img.src = aUrl(conFuentes);
   };
 
+  const pedido = pedidos.find((p) => p.id === pedidoId);
+  const guardarEnPedido = async () => {
+    if (!pedido) return;
+    const cambios = {
+      precio: pesos(totalDe(lineas)),
+      ...(pedido.estado === "por_cotizar" ? { estado: "esperando_anticipo" as const } : {}),
+    };
+    const { data, error } = await supabase!.from("pedidos").update(cambios).eq("id", pedido.id).select("id");
+    if (error || !data?.length) return setAvisoPedido("No se guardó, intenta otra vez.");
+    setPedidos((l) => l.map((p) => (p.id === pedido.id ? { ...p, ...cambios } : p)));
+    setAvisoPedido(`Guardado en el pedido de ${pedido.nombre}: ${cambios.precio}.`);
+  };
+
   return (
     <div className={panel} style={{ fontFamily: NR }}>
+      <div className="flex flex-col gap-2" style={{ fontSize: 13 }}>
+        <label className={etiqueta}>Traer de un pedido (opcional)
+          <select className={campo} value={pedidoId} onChange={(e) => elegirPedido(e.target.value)}>
+            <option value="">Cotización sin pedido</option>
+            {pedidos.map((p) => <option key={p.id} value={p.id}>{p.nombre} · {ESTADOS[p.estado]} · {p.mensaje.slice(0, 50)}</option>)}
+          </select>
+        </label>
+        {pedido && (
+          <p className="whitespace-pre-wrap bg-[#d9d9d9] rounded-[6px] p-3" style={{ fontSize: 14 }}>
+            {pedido.mensaje}{pedido.servicio && `\nServicio: ${pedido.servicio}`}{pedido.tiraje && `\nTiraje: ${pedido.tiraje}`}
+          </p>
+        )}
+      </div>
       <div className="border border-black rounded-[8px] p-5 grid grid-cols-2 sm:grid-cols-4 gap-4 items-end" style={{ fontSize: 13 }}>
         <label className={`${etiqueta} col-span-2`}>Trabajo o cliente (sale en la cotización)
           <input className={campo} maxLength={80} value={f.trabajo} onChange={(e) => poner({ trabajo: e.target.value })} />
@@ -279,6 +324,13 @@ export function CotizadorPanel() {
           <span>Total</span><span>{pesos(totalDe(lineas))}</span>
         </div>
       </div>
+
+      {pedido && (
+        <button className={`${botonPrincipal} self-start`} style={{ fontSize: 14 }} onClick={guardarEnPedido}>
+          Guardar total en el pedido{pedido.estado === "por_cotizar" && " y pasar a Esperando anticipo"}
+        </button>
+      )}
+      {avisoPedido && <p style={{ fontSize: 14 }}>{avisoPedido}</p>}
 
       <div className="flex gap-2 flex-wrap" style={{ fontSize: 14 }}>
         <button className={botonPrincipal} onClick={bajarPng} disabled={!fuentes || !arte.logo}>Descargar PNG</button>
